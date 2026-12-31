@@ -64,10 +64,23 @@ That asks a free OpenStreetMap server run by [private.coffee](https://overpass.p
 
 ## How long it takes
 
-About a minute for each minute of film on an Apple silicon Mac, plus the first run: it downloads Python, a drawing browser and a few packages, about 830 MB once unpacked. Computers without a graphics chip need several times longer.
+About a minute for each minute of film on an Apple silicon Mac, plus [the first run](#what-the-first-run-downloads). Computers without a graphics chip need several times longer.
 
 Up to four browsers draw at the same time: one for every three processor cores and every 1.5 GB of free memory, but at least one. Everything else on the computer goes first. To choose yourself, set `FILM_WORKERS`, for example to `1`.
 
 The film is drawn in pieces of four seconds. When it is cut off, run the same command again: finished pieces are kept, and the film is the same as one drawn in one go. About 2 GB of free disk space is needed while it works.
 
 The film is saved in high quality, about 180 MB for 50 seconds, because every pencil line is kept. YouTube and photo apps take that as it is. For a messenger, add `--small`, or ask Claude for a small copy.
+
+## What the first run downloads
+
+Only once. After that the film is made without the internet.
+
+| | Mac (Apple silicon) | Linux (x86) | Windows |
+|---|---|---|---|
+| Downloaded | 220 MB | 320 MB | 270 MB |
+| On the disk | 580 MB | 840 MB | 700 MB |
+
+Most of it is the drawing browser (220 to 340 MB on the disk), Playwright, which steers it (120 to 170 MB), ffmpeg, which writes the video (50 to 170 MB), and Python (65 to 100 MB). The Mac was measured with an empty home folder. Linux and Windows are the sizes of the files, added up.
+
+A folder viewer or `du` can show about 250 MB more on a Mac: uv keeps the packages in its cache and in the film's environment, but the files share their place on the disk.

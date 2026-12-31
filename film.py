@@ -66,7 +66,7 @@ def setup():
         if "Executable doesn't exist" not in str(e):
             hint = "\nOn Linux, run: uv run film.py install-linux" if sys.platform == "linux" else ""
             raise SystemExit(f"The drawing browser does not start: {e}{hint}") from None
-        print("First run: getting the drawing browser (about 100 MB, only once). Your own browser is not touched.")
+        print("First run: getting the drawing browser (110 to 150 MB, only once). Your own browser is not touched.")
         cmd = [sys.executable, "-m", "playwright", "install", "--only-shell", "chromium"]
         if subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode:
             raise SystemExit("The download failed. Check the internet connection and run the same command again.") from None

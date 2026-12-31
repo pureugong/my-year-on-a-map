@@ -29,7 +29,7 @@ The project turns a Google Timeline file into a pencil-map film of one year. The
 
 ### 2. Show the trips and ask once
 
-1. `uv run film.py preview` (add `--year 2026` for a certain year). The first run downloads Python, a drawing browser and packages, about 830 MB once unpacked. Say so before you start.
+1. `uv run film.py preview` (add `--year 2026` for a certain year). The first run downloads Python, a drawing browser and packages: 220 to 320 MB, which take 600 to 850 MB on the disk. Say so before you start.
 2. The districts of 30 cities come with the project. Any other city is shown with its name and the route, and that is fine. Do not offer to download maps. Only when they ask for the districts of such a city: `uv run film.py city LATITUDE,LONGITUDE`, once. It asks a free server that is often busy; no answer is no reason to stop. Never type map data or coordinates of borders by hand.
 3. Show the trips as a table: month, place, days. Add the day trips. Then show `out/scenes.jpg`.
 4. Wait for their answer before you make the film, also when your tool has no question window: write the table and the question as a normal message and stop. Ask **one** question that covers everything: "Is anything missing, wrong, or something you would rather not show?" Mention that home is shown as a coloured district, and that they can hide it.
