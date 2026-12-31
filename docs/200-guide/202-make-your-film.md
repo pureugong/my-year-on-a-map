@@ -41,6 +41,7 @@ uv run film.py make
 | `--guide` | Adds the 35 second "make your own" ending |
 | `--fps 30` | Twice as fast to make |
 | `--small` | Also saves a copy under 25 MB, for messengers |
+| `--background` | Comes back at once and makes the film in the background. `uv run film.py status` says how far it is |
 
 ## Maps of cities
 
@@ -65,6 +66,8 @@ That asks a free OpenStreetMap server run by [private.coffee](https://overpass.p
 
 About a minute for each minute of film on an Apple silicon Mac, plus the first run: it downloads Python, a drawing browser and a few packages, about 830 MB once unpacked. Computers without a graphics chip need several times longer.
 
-The film is drawn in up to four pieces at the same time, fewer on a computer with fewer cores, and everything else on the computer goes first. To choose yourself, set `FILM_WORKERS`, for example to `1`. About 2 GB of free disk space is needed while it works.
+Up to four browsers draw at the same time: one for every three processor cores and every 1.5 GB of free memory, but at least one. Everything else on the computer goes first. To choose yourself, set `FILM_WORKERS`, for example to `1`.
+
+The film is drawn in pieces of four seconds. When it is cut off, run the same command again: finished pieces are kept, and the film is the same as one drawn in one go. About 2 GB of free disk space is needed while it works.
 
 The film is saved in high quality, about 180 MB for 50 seconds, because every pencil line is kept. YouTube and photo apps take that as it is. For a messenger, add `--small`, or ask Claude for a small copy.

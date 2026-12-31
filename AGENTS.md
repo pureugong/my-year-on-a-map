@@ -51,17 +51,17 @@ A trip is missing because the phone was off? Say so. Do not make one up.
 
 ### 4. Make the film
 
-1. `uv run film.py make` (or `make pc`, `make both`). It takes a few minutes on a new computer and much longer on a small one, so do not wait for it in one command that may be cut off. Start it in the background and look at the log from time to time:
+1. `uv run film.py make` (or `make pc`, `make both`). It takes a few minutes on a new computer and much longer on a small one, so do not wait for it in one command that may be cut off. Start it in the background and ask from time to time how far it is:
 
    ```bash
-   nohup uv run film.py make --small > out/make.log 2>&1 &
+   uv run film.py make --small --background
    ```
 
    ```bash
-   tail -3 out/make.log
+   uv run film.py status
    ```
 
-   The log says how far it is and about how long it still takes. It ends with `Done in` and the path, or with what went wrong. Say to the person about how long it takes.
+   `status` says how many percent are drawn and about how long it still takes. At the end it shows the paths, or what went wrong. Was it cut off, for example by a restart? It says so and shows the command to run again: the film goes on where it stopped. Tell the person about how long it takes.
 2. It checks itself at the end. When a rule breaks, read `docs/300-reference/302-rules.md` and fix the cause. Never change the rule.
 3. Look at `out/my-year-phone-scenes.jpg`, then hand over the film. On their own computer: the full path. In the cloud: send them the file. `--small` makes a copy under 25 MB for that, `out/my-year-phone-small.mp4`.
 4. Before they post it, remind them in one sentence: the film shows where they live and when they were away. If the tool asked for a map credit, repeat it.
@@ -74,9 +74,9 @@ A trip is missing because the phone was off? Say so. Do not make one up.
 | No Timeline file found | Ask where the file is. The name does not matter much: `make --file path` |
 | The file is a Google Takeout zip | Takeout no longer has it. It must be exported on the phone |
 | The file is too big to send | `--small` also saves a copy under 25 MB |
-| The computer becomes slow | Set `FILM_WORKERS` to `1` before the command |
 | Distances in miles | `"units": "miles"` in `my/choices.json` |
-| Not enough memory, or the computer restarts | `FILM_WORKERS=1` and `--fps 30`. A film that was cut off starts again from the beginning |
+| It was cut off, or the computer restarted | Run the same command again. Finished pieces are kept |
+| Not enough memory | It already draws with fewer browsers when little memory is free. `FILM_WORKERS=1` and `--fps 30` are the gentlest |
 | The film comes out slowly | `--fps 30` halves the time |
 
 ## When you run in the cloud
@@ -85,9 +85,9 @@ Some agents work on a computer of the company that makes them, not on the person
 
 - **Say this before you take the file:** "Your Timeline file will be uploaded to the computers of the company that runs me. It shows where you live and work. If you do not want that, make the film on your own computer." Go on only when they agree
 - When the film is handed over, offer to delete the file, `my/` and `out/`
-- **What was tested:** macOS on Apple silicon only. Linux, computers without a graphics chip, and computers with two cores and little memory have not been tried yet. It may need to be started more than once, and it may fail
+- **What was tested:** macOS on Apple silicon only. Linux, computers without a graphics chip, and computers with two cores and little memory have not been tried yet. It may need to be started more than once, and it may fail. One browser with its video encoder needs about 1.5 GB of memory
 - On Linux the drawing browser needs system libraries: `uv run film.py install-linux`. That needs administrator rights
-- Start with `uv run film.py sample --fps 30`. When the rabbit's film works, theirs should too
+- Start with `uv run film.py sample --fps 30 --background`. When the rabbit's film works, theirs should too
 
 ## When they want to change the code
 

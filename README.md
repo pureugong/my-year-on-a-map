@@ -60,8 +60,6 @@ Any AI agent that can run commands can make the film: give it the address of thi
 ### Known limits
 
 - Tested on a Mac with Apple silicon only. Windows, Linux, cloud agents and small computers have not been tried yet, and neither has a file from a real Android phone
-- A film that is interrupted starts again from the beginning
-- In a trip that covers a large area, districts are small, and a name is left out when there is no room for it
 - Names lose their accents: Sao Paulo
 
 ## More

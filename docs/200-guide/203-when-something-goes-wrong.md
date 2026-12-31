@@ -12,6 +12,8 @@
 | "There is too little recorded" | That year has only a few days in it. Try another with `--year` |
 | "no trips in ..." | You get a short film about home. Another year: `--year` |
 | "The free map service does not answer" | Only the extra map of that one city is missing. The film works without it. Try the same command another day: it goes on where it stopped |
+| It was cut off, or "The drawing stopped" | Run the same command again. It goes on where it stopped |
+| "A film is being made in this folder already" | `uv run film.py status` says how far it is |
 | The computer is slow while it draws | Set `FILM_WORKERS` to `1` |
 | The wrong year | `--year 2025` |
 | A trip is missing | The phone was off or Timeline was paused. The film only shows what was recorded |

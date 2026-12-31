@@ -21,6 +21,8 @@ flowchart LR
 | `draft.py` | Turns that into scenes: names, cameras, routes, seconds |
 | `words.py` | Sentences in the film's language |
 | `render.py` | Opens the page without a window, asks for one picture after another, in up to four windows, fewer on a small computer |
+| `computer.py` | How much memory and how many cores are free, so how many browsers may draw |
+| `progress.py` | One film at a time, in the background too, and how far it is |
 | `mix.py` | Fits the music to the length, repeating it for a long film, and sets the loudness |
 | `check.py` | [The rules](../300-reference/302-rules.md) |
 | `same.py` | [Same result everywhere](../300-reference/304-same-result.md) |
