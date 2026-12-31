@@ -19,15 +19,13 @@ The project turns a Google Timeline file into a pencil-map film of one year. The
 
 ### 1. Get ready
 
-Did they give you only the address of this repository? Get it yourself, into a folder `my-year-on-a-map`, and work there. The person downloads nothing. On a Mac without developer tools `git` only opens a window: take the ZIP or tar.gz of `main` then.
-
 1. Run `uv --version`. If uv is missing, say you will install one small free tool that brings everything else and that a window will ask them to allow it. Then install it:
    - Mac, Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
    - Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
    - If `uv` is still not found afterwards, use its full path: `~/.local/bin/uv`
 2. Run `uv run film.py`. It says whether a Timeline file is there.
 3. No file yet? Show them `docs/200-guide/201-export-your-timeline.md` in short steps for their phone (ask: iPhone or Android?). Offer `uv run film.py sample` so they can see a finished film while they wait.
-4. On their own computer: ask them to copy the file into `my/`, never to attach it to the chat, because what is in the chat is sent to your maker. It is in Downloads? Find it by its name (`Timeline.json`, `location-history.json` or similar) and copy it into `my/` for them. Several? Ask which one. You run in the cloud? Tell them what the next section says before they hand you the file. **Do not open or print it.** It is everywhere they have been.
+4. On their own computer: ask them to copy the file into `my/`, never to attach it to the chat, because what is in the chat is sent to your maker. It is in Downloads? Copy it into `my/` for them. You run in the cloud? Tell them what the next section says before they hand you the file. **Do not open or print it.** It is everywhere they have been.
 
 ### 2. Show the trips and ask once
 

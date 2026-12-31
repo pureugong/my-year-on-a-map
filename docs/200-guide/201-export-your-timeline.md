@@ -28,7 +28,7 @@ The order differs a little between phone makers. The Android file looks differen
 
 Use AirDrop, a cable or a USB stick. Avoid email, chat and shared folders: the file says where you live.
 
-Leave it in the **Downloads** folder: Claude finds it there and copies it into the `my` folder of the project. Do not drop it into the Claude chat: [why](../100-overview/102-privacy.md#what-claude-sees).
+Then copy it into the `my` folder of this project. Do not drop it into the Claude chat: [why](../100-overview/102-privacy.md#what-claude-sees).
 
 ## If your Timeline is empty
 
