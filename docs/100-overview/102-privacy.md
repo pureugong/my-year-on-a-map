@@ -33,7 +33,7 @@ You make the film by talking with Claude, and **everything Claude reads is sent 
 - The pictures of the scenes
 - `my/choices.json`, with the names you wrote there
 
-The Timeline file itself is not needed for that, and the project tells Claude not to open it. So copy it into the `my` folder and **do not drop it into the chat**. If you ask Claude to look into the file, the part it reads is sent too.
+The Timeline file itself is not needed for that, and the project tells Claude not to open it. So leave it in the Downloads folder and **do not drop it into the chat**. Claude copies it into the `my` folder without reading it. If you ask Claude to look into the file, the part it reads is sent too.
 
 To keep even the list of trips on your computer, make the film [without Claude](../200-guide/202-make-your-film.md#without-claude).
 

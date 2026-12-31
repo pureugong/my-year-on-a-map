@@ -6,6 +6,14 @@ The project turns a Google Timeline file into a pencil-map film of one year. The
 
 `uv run film.py` always says what to do next.
 
+## Did you get only the address?
+
+Then do all of this yourself. The person downloads nothing and moves nothing.
+
+- **The project:** get it into a new folder `my-year-on-a-map` and work there. No git? Take the ZIP of `main`. On a Mac without developer tools `git` only opens a window, so take the ZIP there too
+- **Their Timeline file:** look in the Downloads folder, or where they say, for a name like `Timeline.json` or `location-history.json`, and copy it into `my/`. Do not open it. Several? Ask which one
+- **The language:** talk in theirs. The words in the film too: they write Korean, so `"language": "ko"` in `my/choices.json`. A language the film does not have yet: English
+
 ## Rules
 
 - **The Timeline file is private.** It shows where the person lives and works, minute by minute. Never open, print, quote or commit it, and never send it anywhere. The tools read it. `my/trips-found.json` holds positions too: use the printed table instead
@@ -25,7 +33,7 @@ The project turns a Google Timeline file into a pencil-map film of one year. The
    - If `uv` is still not found afterwards, use its full path: `~/.local/bin/uv`
 2. Run `uv run film.py`. It says whether a Timeline file is there.
 3. No file yet? Show them `docs/200-guide/201-export-your-timeline.md` in short steps for their phone (ask: iPhone or Android?). Offer `uv run film.py sample` so they can see a finished film while they wait.
-4. On their own computer: ask them to copy the file into `my/`, never to attach it to the chat, because what is in the chat is sent to your maker. It is in Downloads? Copy it into `my/` for them. You run in the cloud? Tell them what the next section says before they hand you the file. **Do not open or print it.** It is everywhere they have been.
+4. On their own computer: ask only which folder the file is in, and copy it into `my/` for them. They should never attach it to the chat, because what is in the chat is sent to your maker. You run in the cloud? Tell them what the next section says before they hand you the file. **Do not open or print it.** It is everywhere they have been.
 
 ### 2. Show the trips and ask once
 
@@ -44,7 +52,6 @@ Put the answers in `my/choices.json` (all keys: `docs/300-reference/301-choices.
 ```
 
 - Notes about names that were not found belong under `places`
-- Film text in Korean: `"language": "ko"`
 - Run `preview` again and look at the picture yourself: words on top of each other, wrong names, an empty map
 
 A trip is missing because the phone was off? Say so. Do not make one up.
