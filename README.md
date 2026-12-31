@@ -17,15 +17,20 @@ Click the picture to watch it with music, or see [a real year on YouTube](https:
 
 ## Make yours
 
-You need a computer, the phone with your Google Timeline, and the [Claude desktop app](https://claude.com/download) with a paid plan.
+You need a computer, the phone with your Google Timeline, and an AI agent on that computer: the [Claude desktop app](https://claude.com/download) with a paid plan, or Codex.
 
-1. **Export your Timeline** on your phone. Five taps: [how it works on iPhone and Android](docs/200-guide/201-export-your-timeline.md)
-2. **Get this folder.** The green **Code** button above, then **Download ZIP**. Unpack it, and open it in the **Code** tab of Claude
-3. **Say it.** Copy the file into the `my` folder. Do not drop it into the chat: what is in the chat goes to the company behind it. Then write:
+1. **Bring your Timeline file to the computer.** Five taps on your phone, then AirDrop or a cable: [how it works on iPhone and Android](docs/200-guide/201-export-your-timeline.md). Leave it in the Downloads folder
+2. **Say one sentence.** Paste this into the **Code** tab of Claude, or into Codex. Any folder will do:
 
-> Make my year film
+```text
+Make my year film with https://github.com/pureugong/my-year-on-a-map. My Timeline file is in my Downloads folder.
+```
 
-Claude shows you a table of the trips it found and asks once whether everything is right. A few minutes later the film is in the `out` folder. "Leave out the trip in May" or "do not show where I live" works too.
+That is all. The agent gets this project, finds your file and copies it to the right place. Never attach the file to the chat, only say which folder it is in: what is in the chat goes to the company behind it.
+
+It shows you a table of the trips it found and asks once whether everything is right. A few minutes later the film is in the `out` folder. "Leave out the trip in May" or "do not show where I live" works too.
+
+**Are you the agent?** Your instructions are in [AGENTS.md](AGENTS.md). Read them first.
 
 <p align="center">
   <img src="docs/media/scenes.jpg" width="860" alt="Scenes from the rabbit's film on a phone: the globe, home in Seoul, Jeju, New York, Osaka, day trips, and the total distance">
@@ -53,7 +58,7 @@ Districts are coloured in for [30 cities](docs/200-guide/202-make-your-film.md#m
 
 ### With another agent
 
-Any AI agent that can run commands can make the film: give it the address of this repository. It finds its instructions in [AGENTS.md](AGENTS.md).
+Any AI agent that can run commands can make the film. Give it the same sentence.
 
 **Does the agent run in the cloud, like Muse and others? Then your Timeline file is uploaded to that company's computers.** The file shows where you live, where you work and when you are away. If you would not send that company your diary, use an agent on your own computer, or make the film [without one](docs/200-guide/202-make-your-film.md#without-claude).
 

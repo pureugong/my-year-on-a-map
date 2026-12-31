@@ -3,12 +3,14 @@
 ## With Claude
 
 1. Get the **Claude desktop app** and sign in. The Code tab needs a paid plan
-2. On this page's repository choose **Code**, then **Download ZIP**, and unpack it
-3. In Claude open the **Code** tab, choose **Open folder** and pick the unpacked folder
-4. Copy your [Timeline file](201-export-your-timeline.md) into the `my` folder, not into the chat
-5. Write: **Make my year film**
+2. Put your [Timeline file](201-export-your-timeline.md) into the Downloads folder. Do not attach it to the chat
+3. Paste this into the **Code** tab of Claude, in any folder:
 
-The first time, Claude asks whether it may install one small tool (uv) and run it. Say yes: it brings everything else. Then it shows you the trips it found and a picture with all scenes, and asks once whether everything is right. Then it makes the film. Things you can say:
+```text
+Make my year film with https://github.com/pureugong/my-year-on-a-map. My Timeline file is in my Downloads folder.
+```
+
+You do not download anything yourself. The first time, Claude asks whether it may get this project, install one small tool (uv) and look into the Downloads folder. Say yes. Then it shows you the trips it found and a picture with all scenes, and asks once whether everything is right. Then it makes the film. Things you can say:
 
 - "Leave out the trip in May"
 - "Do not show where I live"
@@ -18,7 +20,7 @@ The first time, Claude asks whether it may install one small tool (uv) and run i
 
 ## Without Claude
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), copy your [Timeline file](201-export-your-timeline.md) into the `my` folder, open a terminal in this folder and run:
+Get the project with `git clone https://github.com/pureugong/my-year-on-a-map`. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), copy your [Timeline file](201-export-your-timeline.md) into its `my` folder, open a terminal in the project folder and run:
 
 ```bash
 uv run film.py sample
