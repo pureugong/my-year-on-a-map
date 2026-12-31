@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(uv run film.py:*)", "Bash(uv --version)"],
+    "deny": ["Read(./my/*imeline*.json)", "Read(./my/*ocation*istory*.json)"]
+  }
+}

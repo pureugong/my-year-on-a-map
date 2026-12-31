@@ -1,0 +1,2 @@
+# the same bytes on every computer, so the "same" check works on Windows too
+* -text

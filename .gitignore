@@ -1,0 +1,26 @@
+# Your own files. They never leave this computer
+my/*
+!my/README.md
+out/
+*imeline*.json
+*ocation*istory*.json
+!film/**/*.json
+
+# District maps downloaded for your cities (they show where you have been)
+film/maps/raw/
+film/maps/city-areas.js
+
+# Films and sounds, except the ones that belong to the repository
+*.mp4
+*.mov
+*.wav
+*.mp3
+!film/sound/music.mp3
+!docs/media/*.mp4
+
+__pycache__/
+.ruff_cache/
+.venv/
+.env*
+.DS_Store
+.claude/settings.local.json
