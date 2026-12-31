@@ -8,6 +8,7 @@ The pictures are saved as out/odd/<name>-phone.jpg and out/odd/<name>-pc.jpg. Lo
 
 import datetime as dt
 import json
+import math
 import os
 import re
 import subprocess
@@ -44,6 +45,11 @@ class Year:
     def stay(self, start, hours, p):
         self.add(start, hours, visit={"topCandidate": dict(placeLocation=geo(p))})
 
+    def hours(self, p, q, least):
+        """A ride on the ground takes at least this long: 200 km/h in a straight line is as fast as trains get."""
+        east = ((q[0] - p[0] + 180) % 360 - 180) * math.cos(math.radians((p[1] + q[1]) / 2))
+        return max(least, math.hypot(east, q[1] - p[1]) * 111 / 200)
+
     def ride(self, start, hours, p, q, kind="in train"):
         q = (q[0] + 360 * round((p[0] - q[0]) / 360), q[1])  # the short way over the date line
         self.add(start, hours, activity={"start": geo(p), "end": geo(q), "topCandidate": {"type": kind}})
@@ -68,16 +74,18 @@ class Year:
             here, now = fly[1], now + 0.5 * HOUR
         each = (end + 6 * HOUR - now) / HOUR / len(stops)
         for p in stops:
-            self.ride(now, ride, here, p)
-            self.stay(now + ride * HOUR, each - ride - 0.1, p)
+            h = self.hours(here, p, ride)
+            self.ride(now, h, here, p)
+            self.stay(now + h * HOUR, each - h - 0.1, p)
             here, now = p, now + each * HOUR
         if fly:
-            self.ride(now, 0.8, here, fly[1])
-            self.stay(now + 0.8 * HOUR, 1, fly[1])
-            now = self.flight(now + 1.8 * HOUR, fly[1], fly[0], *fly[2:])
+            h = self.hours(here, fly[1], 0.8)
+            self.ride(now, h, here, fly[1])
+            self.stay(now + h * HOUR, 1, fly[1])
+            now = self.flight(now + (h + 1) * HOUR, fly[1], fly[0], *fly[2:])
             self.ride(now, 1, fly[0], self.home)
         else:
-            self.ride(now, 2.2, here, self.home)
+            self.ride(now, self.hours(here, self.home, 2.2), here, self.home)
 
     def flight(self, start, p, q, hours, change=None):
         for a, b in ((p, change), (change, q)) if change else ((p, q),):
@@ -137,6 +145,8 @@ INCHEON, HEATHROW, SYDNEY, HONOLULU = (126.44, 37.46), (-0.45, 51.47), (151.18, 
 LOS_ANGELES = [(-118.24, 34.05), (-118.49, 34.01), (-118.33, 34.10)]
 
 
+# how each trip must be drawn
+VEHICLES = {"planes": ["plane", "plane", "train"], "geneva": ["train", "train"], "honolulu": ["plane", "plane"]}
 # seen on every trip below: the districts that must be coloured in. Rounding a city to 5 km once led to a neighbour
 EXPECTED = {
     "busan": {"Haeundae", "Suyeong", "Jung (Busan)", "Saha"},
@@ -251,6 +261,29 @@ def one_month():
     return y.ordinary_days(lambda day: day.month == 1)
 
 
+def planes():
+    """Flights the phone did not call flights: written down as a train ride, or only as points in the air. And one real train."""
+    y = seoul()
+    jeju, gimpo = (126.493, 33.511), (126.79, 37.558)
+    y.trip(3, 3, 3, [(126.56, 33.25)], (gimpo, jeju, 1.1))
+    y.trip(6, 2, 3, [(135.50, 34.69), (135.768, 35.01)], (INCHEON, (135.24, 34.435), 1.8))
+    y.trip(9, 1, 3, [BUSAN])
+    parts = y.ordinary_days()
+    for s in parts:
+        if s.get("activity", {}).get("topCandidate") == {"type": "flying"}:
+            a, b = ([float(v) for v in s["activity"][k][4:].split(",")][::-1] for k in ("start", "end"))
+            start, end = (dt.datetime.fromisoformat(s[k]) for k in ("startTime", "endTime"))
+            n = 20
+            way = [geo((a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) for i in range(n + 1)]
+            minutes = [str(int((end - start) / HOUR * 60 * i / n)) for i in range(n + 1)]
+            if start.month == 3:
+                s["activity"]["topCandidate"] = {"type": "in train"}
+            else:
+                del s["activity"]
+                s["timelinePath"] = [{"point": w, "durationMinutesOffsetFromStartTime": m} for w, m in zip(way, minutes)]
+    return parts
+
+
 def new_year():
     """A trip that is not over when the year is."""
     y = seoul()
@@ -283,6 +316,7 @@ YEARS = [
     paris,
     gap,
     one_month,
+    planes,
     new_year,
     eleven_years,
 ]
@@ -317,6 +351,11 @@ def attempt(year):
             shown = {n for names in re.findall(r'"?gu"?:(\[[^\]]*\])', f.read()) for n in json.loads(names)}
         if missing := wanted - shown:
             passed, said = False, f"visited but not coloured in: {', '.join(sorted(missing))}\n"
+    if passed and (wanted := VEHICLES.get(year.__name__)):
+        with open(film, encoding="utf-8") as f:
+            drawn = ["train" if v == "train" else "plane" for v in re.findall(r'"v":"(\w+)"', f.read())]
+        if drawn != wanted:
+            passed, said = False, f"drawn as {', '.join(drawn)} instead of {', '.join(wanted)}\n"
     return year.__name__, passed, said
 
 

@@ -41,7 +41,7 @@ uv run film.py make
 | `phone`, `pc`, `both` | Tall 1080x1920 (default), wide 1920x1080, or both |
 | `--year 2026` | A certain year. Default: the latest well recorded one |
 | `--guide` | Adds the 35 second "make your own" ending |
-| `--fps 30` | Twice as fast to make |
+| `--fps 60` | Smoother movement, twice as long to make. Default: 30 |
 | `--small` | Also saves a copy under 25 MB, for messengers |
 | `--background` | Comes back at once and makes the film in the background. `uv run film.py status` says how far it is |
 

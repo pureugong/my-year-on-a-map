@@ -22,7 +22,8 @@ LAYOVER_HOURS = 18  # two flights closer together than this are one journey with
 SQUEEZE = 0.72  # trips never play faster than this
 LOCAL_RIDES = [["train", "bus", "taxi"], ["bus", "taxi", "metro"], ["taxi", "metro", "bus"]]
 NEIGHBOURS = {"JP": ["KR", "KP"], "KR": ["KP", "JP"], "US": ["CA", "MX"], "CN": ["KR", "KP", "JP", "MN"]}  # drawn around home
-CHOICES = {"language", "name", "opening", "outro", "outroLines", "units", "rename", "places", "hide", "skip"}
+CHOICES = {"vehicle", "language", "name", "opening", "outro", "outroLines", "units", "rename", "places", "hide", "skip"}
+VEHICLES = ("plane", "paperplane", "train", "bus", "taxi", "ferry")
 OPENINGS = ("fly", "roll", "draw", "orbit")
 
 
@@ -304,6 +305,8 @@ class Draft:
         at = gate[3:5] if gate else t["far_at"]
         around = atlas.place(at, 60) or Place(words.say("somewhere"), *t["far_at"], atlas.country(t["far_at"]))
         far = km(self.home, at) > 6000
+        flew_far = flew or more > km(self.home, at) / 2  # the first airport was far from home, or has no name
+        plane = "plane" if far or number % 2 == 0 else "paperplane"
         slept = {atlas.country(s[:2]) for s in real if s[2] >= 120} or {around.country}
         seen = slept | atlas.countries_around(at)
         for _, p, _ in stops:
@@ -350,7 +353,7 @@ class Draft:
             "o": arcs(there),
             "r": arcs(home),
             "air": [int(bool(out)), int(bool(back)), round(more)],
-            "v": ("plane" if far or number % 2 == 0 else "paperplane") if flew else "train",
+            "v": self.choices.get("vehicle", {}).get(date) or (plane if flew_far else "train"),
             "mid": middle,
             "R": zoom,
         }
@@ -554,7 +557,7 @@ class Draft:
             "dur": round(5.2 + 0.45 * len(days), 1),
             "cc": centre,
             "GR": zoom,
-            "lv": "train",
+            "lv": "plane" if all(d.get("fly") for d in days) else "train",
             "c": label_sides(list(spots.items()), centre),
             "path": path,
         }
@@ -713,6 +716,8 @@ def read_choices(path):
         raise SystemExit(f"{path}: opening must be one of {', '.join(OPENINGS)}")
     if choices.get("units", "km") not in ("km", "miles"):
         raise SystemExit(f"{path}: units must be km or miles")
+    if wrong := set(choices.get("vehicle", {}).values()) - set(VEHICLES):
+        raise SystemExit(f"{path}: vehicle {', '.join(map(str, sorted(wrong, key=str)))} is not known. Known: {', '.join(VEHICLES)}")
     return choices
 
 

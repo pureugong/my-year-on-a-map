@@ -230,7 +230,9 @@ def main():
             p.add_argument("--guide", action="store_true", help="add the how-to-make-this ending")
             p.add_argument("--small", action="store_true", help="also save a copy under 25 MB, for messengers")
             p.add_argument("--background", action="store_true", help="come back at once and make it in the background, see status")
-            p.add_argument("--fps", type=int, default=render.FPS, help="frames a second (30 is twice as fast to make)")
+            p.add_argument(
+                "--fps", type=int, default=render.FPS, help="frames a second (default 30; 60 is smoother and takes twice as long)"
+            )
         return p
 
     command("sample", cmd_sample, "make the rabbit's film", shape=True, drawing=True)

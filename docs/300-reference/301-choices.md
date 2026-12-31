@@ -23,6 +23,7 @@ Everything you want changed goes into `my/choices.json`. All keys are optional. 
 | `places` | "latitude,longitude": name | A name for a spot that has none (8 km around it) |
 | `hide` | list of names | Districts or places that must not be shown |
 | `skip` | "month/day" the trip starts: reason | Leaves out a trip or a day trip. The reason is only for you |
+| `vehicle` | "month/day" the trip starts: `plane`, `paperplane`, `train`, `bus`, `taxi`, `ferry` | Another picture for the way there and back. The distance stays the same |
 | `outro` | `magic-meal-kits`, or a file such as `my/logo.json` | A small pencil-drawn logo at the very end of the film, and a large one after the `--guide` part. Off by default; the rabbit's film has it on |
 | `outroLines` | list of lines | Other lines under the large logo |
 
