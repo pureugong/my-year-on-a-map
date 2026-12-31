@@ -6,6 +6,7 @@ The screen shows only rough positions (two decimals, about 1 km). The result goe
 import argparse
 import collections
 import datetime as dt
+import json
 import math
 import os
 import re
@@ -15,6 +16,8 @@ import common
 STAY_MINUTES = 30  # stay this long and you "went there"; anything shorter was passing through
 JUMP_KM = 120  # one step longer than this is a flight, or a long ride without points in between
 GROUND_SPEED = 350  # km/h; nothing on the ground is faster
+FAST = 220  # km/h from door to door; over the sea or from airport to airport this is a plane, whatever the phone calls it
+WIDE_SEA_KM = 60  # no bridge or tunnel is this long without land
 ENOUGH_DAYS = 120  # a year with this many recorded days is worth a film
 
 
@@ -46,10 +49,48 @@ def hours(a, b):
     return (b - a).total_seconds() / 3600
 
 
+class Land:
+    """Where the sea is, from the world map that comes with the project."""
+
+    def __init__(self):
+        from shapely import Polygon, prepare, union_all
+        from shapely.geometry import Point
+
+        with open(common.ROOT + "/film/maps/world.js", encoding="utf-8") as f:
+            line = next(x for x in f if x.startswith("const W50="))
+        world = json.loads(line[line.index("{") : line.rindex("}") + 1])
+        (kx, ky), (x0, y0) = world["transform"]["scale"], world["transform"]["translate"]
+        lines = []
+        for arc in world["arcs"]:
+            x = y = 0
+            lines.append([])
+            for dx, dy in arc:
+                x, y = x + dx, y + dy
+                lines[-1].append((x * kx + x0, y * ky + y0))
+        rings = []
+        for g in world["objects"]["countries"]["geometries"]:
+            for shape in [g["arcs"]] if g["type"] == "Polygon" else g.get("arcs", []):
+                rings.append([p for i in shape[0] for p in (lines[i] if i >= 0 else lines[~i][::-1])])
+        self.point, self.shape = Point, union_all([Polygon(r).buffer(0) for r in rings if len(r) > 3])
+        prepare(self.shape)
+
+    def widest_sea(self, a, b):
+        """Kilometres of the longest stretch without land on the straight line between two (latitude, longitude) points."""
+        far = dist(a, b)
+        n = max(2, round(far / 5))
+        east = (b[1] - a[1] + 180) % 360 - 180  # the short way over the date line
+        longest = now = 0
+        for i in range(n + 1):
+            lon, lat = (a[1] + east * i / n + 180) % 360 - 180, a[0] + (b[0] - a[0]) * i / n
+            now = 0 if self.shape.contains(self.point(lon, lat)) else now + 1
+            longest = max(longest, now)
+        return longest * far / n
+
+
 class Record:
     """Everything the file knows: points in time, the recorded path, visits and rides."""
 
-    airports = ()
+    airports, land = (), None
 
     def __init__(self, path):
         raw = common.read_json(path)
@@ -79,7 +120,9 @@ class Record:
                 self.points += [(start, a), (end, b)]
                 kind = str((s["activity"].get("topCandidate") or {}).get("type", "")).upper()
                 if a and b and kind and "UNKNOWN" not in kind:
-                    self.rides.append((start, end, "FLYING" in kind, dist(a, b)))
+                    self.rides.append((start, end, "FLYING" in kind or self.surely_flown((start, a), (end, b)), dist(a, b)))
+        # phones often call a flight a train or a car ride, or write down nothing but points in the air
+        self.rides += [(a[0], b[0], True, dist(a[1], b[1])) for a, b in fast_stretches(self.points)]
         # some phones keep recording in the air; those points are part of one flight
         air = [(a, b) for a, b, flying, far in self.rides if flying and far > JUMP_KM]
         self.points = [p for p in self.points if not any(a < p[0] < b for a, b in air)]
@@ -91,27 +134,65 @@ class Record:
         self.path = sorted((t.astimezone(self.tz), g) for t, g in self.path if g)
 
     def is_flight(self, p, q):
-        """Was this long step between two points a flight? What the phone wrote down decides, then the speed, then the airports."""
+        """Was this long step between two points a flight? What the phone wrote down decides, then the speed, then the map."""
         whole = max(1, (q[0] - p[0]).total_seconds())
         air = ground = 0
         for a, b, flying, _ in self.rides:
             both = (min(b, q[0]) - max(a, p[0])).total_seconds()
             if both > 0:
                 air, ground = air + both * flying, ground + both * (not flying)
-        if air > 0.1 * whole or dist(p[1], q[1]) / (whole / 3600) > GROUND_SPEED:
+        if air > 0.1 * whole or self.surely_flown(p, q):
             return True
-        return ground < 0.3 * whole and self.by_airport(p[1]) and self.by_airport(q[1])
+        return ground < 0.3 * whole and (self.by_airport(p[1]) and self.by_airport(q[1]) or self.over_sea(p[1], q[1]))
 
-    def by_airport(self, g):
+    def surely_flown(self, p, q):
+        """Too fast for the ground, or as fast as only a plane is over the sea or from airport to airport."""
+        far = dist(p[1], q[1])
+        speed = far / max(1 / 60, hours(p[0], q[0]))
+        if far <= JUMP_KM or speed <= FAST:
+            return False
+        return speed > GROUND_SPEED or self.by_airport(p[1], 6) and self.by_airport(q[1], 6) or self.over_sea(p[1], q[1])
+
+    def over_sea(self, a, b):
+        self.land = self.land or Land()
+        return self.land.widest_sea(a, b) > WIDE_SEA_KM
+
+    def by_airport(self, g, reach=30):
         if not self.airports:
             self.airports = [(a[4], a[3]) for a in common.read_json(common.ROOT + "/film/data/places.json")["airports"]]
-        return any(abs(a[0] - g[0]) < 0.3 and dist(a, g) < 30 for a in self.airports)
+        return any(abs(a[0] - g[0]) < 0.3 and dist(a, g) < reach for a in self.airports)
 
     def best_year(self):
         """The latest year that is recorded well enough. It does not depend on today's date."""
         days = collections.Counter(d.year for d in {t.date() for t, _ in self.points})
         full = [y for y, n in days.items() if n >= ENOUGH_DAYS]
         return max(full) if full else max(days, key=lambda y: (days[y], y))
+
+
+def fast_stretches(points):
+    """Pairs of points between which only a plane is fast enough, although points were recorded in the air.
+
+    Measured over five minutes or more: phones cut times to the minute, so single steps say little. The climb and the
+    descent, at more than FAST, belong to it. One wrong point far away does not count: it leads nowhere."""
+
+    def fast(a, b):
+        return dist(a[1], b[1]) > FAST * hours(a[0], b[0])
+
+    points, coarse = sorted((p for p in points if p[1]), key=lambda p: p[0]), []
+    for p in points:
+        if not coarse or hours(coarse[-1][0], p[0]) >= 1 / 12:
+            coarse.append(p)
+    out, i = [], 0
+    while i < len(coarse) - 1:
+        j = i
+        while j < len(coarse) - 1 and fast(coarse[j], coarse[j + 1]):
+            j += 1
+        a, b = coarse[i], coarse[j]
+        far = dist(a[1], b[1])
+        if j - i > 1 and far > JUMP_KM and far > GROUND_SPEED * hours(a[0], b[0]):
+            out.append((a, b))
+        i = max(j, i + 1)
+    return out
 
 
 # ---------- districts and time spent ----------
@@ -270,7 +351,7 @@ def describe_trip(trip, near, home, visits, districts):
     }
 
 
-def find_day_trips(points, trips, base, near_km, visits):
+def find_day_trips(points, trips, base, near_km, visits, is_flight):
     """Days spent farther than usual, for over an hour. The days around a trip are left out (that is the way to the airport)."""
     by_day = collections.defaultdict(list)
     for t, g in points:
@@ -282,6 +363,10 @@ def find_day_trips(points, trips, base, near_km, visits):
     usual = ordered[int(len(ordered) * 0.9)] if ordered else 0
     near_km = near_km or max(20.0, 3 * usual)
     out, too_short = [], []
+
+    def flew(day):
+        return any(dist(a[1], b[1]) > JUMP_KM and is_flight(a, b) for a, b in zip(day, day[1:]))
+
     for d in sorted(reach):
         q = [(t, g) for t, g in by_day[d] if dist(base, g) > near_km]
         h = hours(q[0][0], q[-1][0]) if q else 0
@@ -291,7 +376,7 @@ def find_day_trips(points, trips, base, near_km, visits):
             continue
         at = max(q, key=lambda p: dist(base, p[1]))[1]
         stays = [[*k, v] for k, v in minutes_by(q, visits, cell).items() if v >= 10]
-        out.append({"date": str(d), "km": round(reach[d]), "at": lonlat(at), "hours": round(h, 1), "stays": stays})
+        out.append({"date": str(d), "km": round(reach[d]), "at": lonlat(at), "hours": round(h, 1), "stays": stays, "fly": flew(by_day[d])})
     return out, too_short, usual, near_km
 
 
@@ -416,7 +501,7 @@ def main():
     trips = find_trips(points, home, a.far)
     near = Neighbours(points, record)
     around = [p for p in points if dist(home, p[1]) <= a.far]
-    days, too_short, usual, near_km = find_day_trips(points, trips, base, a.near, record.visits)
+    days, too_short, usual, near_km = find_day_trips(points, trips, base, a.near, record.visits, record.is_flight)
     ports = {tuple(h[k][::-1]) for c in trips for h in near.jumps(c) if h["fly"] for k in ("from", "to")}
     cities = find_cities(around, "home", districts, record.visits, ports)
     for c in trips:

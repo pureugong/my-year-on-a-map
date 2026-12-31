@@ -83,8 +83,9 @@ A trip is missing because the phone was off? Say so. Do not make one up.
 | The file is too big to send | `--small` also saves a copy under 25 MB |
 | Distances in miles | `"units": "miles"` in `my/choices.json` |
 | It was cut off, or the computer restarted | Run the same command again. Finished pieces are kept |
-| Not enough memory | It already draws with fewer browsers when little memory is free. `FILM_WORKERS=1` and `--fps 30` are the gentlest |
-| The film comes out slowly | `--fps 30` halves the time |
+| Not enough memory | It already draws with fewer browsers when little memory is free. `FILM_WORKERS=1` is the gentlest |
+| Movement should be smoother | `--fps 60`. It takes twice as long |
+| A train where they flew, or the other way round | `"vehicle": {"5/2": "plane"}` in `my/choices.json`, with the day the trip starts |
 
 ## When you run in the cloud
 
@@ -94,7 +95,7 @@ Some agents work on a computer of the company that makes them, not on the person
 - When the film is handed over, offer to delete the file, `my/` and `out/`
 - **What was tested:** macOS on Apple silicon only. Linux, computers without a graphics chip, and computers with two cores and little memory have not been tried yet. It may need to be started more than once, and it may fail. One browser with its video encoder needs about 1.5 GB of memory
 - On Linux the drawing browser needs system libraries: `uv run film.py install-linux`. That needs administrator rights
-- Start with `uv run film.py sample --fps 30 --background`. When the rabbit's film works, theirs should too
+- Start with `uv run film.py sample --background`. When the rabbit's film works, theirs should too
 
 ## When they want to change the code
 

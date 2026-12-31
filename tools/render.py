@@ -26,7 +26,7 @@ import common
 import progress
 from computer import EACH, free_memory, workers
 
-FPS = 60
+FPS = 30
 PIECE = 4  # seconds
 PHONE, PC = (1080, 1920), (1920, 1080)
 GPU = {"darwin": ["--use-angle=metal"], "win32": ["--use-angle=d3d11"]}.get(sys.platform, ["--use-angle=gl-egl"])

@@ -31,7 +31,7 @@ npx prettier@3.6.2 --check film/js film/*.html
 
 ## Years unlike the sample
 
-Changed how trips are found or drawn? This makes the film for sixteen made-up years: a home in London, Sydney, Fiji or Honolulu, no trips at all, 24 trips, months without a record, a file in the Android shape, a change of planes.
+Changed how trips are found or drawn? This makes the film for seventeen made-up years: a home in London, Sydney, Fiji or Honolulu, no trips at all, 24 trips, months without a record, flights the phone took for train rides, a file in the Android shape, a change of planes.
 
 ```bash
 uv run film.py odd

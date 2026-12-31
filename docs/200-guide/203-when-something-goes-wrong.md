@@ -18,6 +18,7 @@
 | The wrong year | `--year 2025` |
 | A trip is missing | The phone was off or Timeline was paused. The film only shows what was recorded |
 | A trip that was none | `"skip": {"5/2": "reason"}` in [choices](../300-reference/301-choices.md) |
+| A train where you took a plane, or the other way round | `"vehicle": {"5/2": "plane"}` in [choices](../300-reference/301-choices.md) |
 | A wrong or missing name | `rename` or `places` in [choices](../300-reference/301-choices.md) |
 | A city without districts | It is not one of the [cities that come with the project](202-make-your-film.md#maps-of-cities). You can add it there |
 | "A rule is broken" | [What each rule means](../300-reference/302-rules.md) |
