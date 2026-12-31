@@ -20,7 +20,7 @@ Everything in `my/` and `out/`. Git ignores both folders, and a check before eve
 | When | What is sent | To whom |
 |---|---|---|
 | Installing uv, once | Nothing about you. The tool is downloaded | Astral (astral.sh), GitHub |
-| First run | Nothing about you. Python, its packages and a drawing browser are downloaded | GitHub, PyPI, Microsoft (Playwright) |
+| First run | Nothing about you. Python, its packages and a drawing browser are downloaded | GitHub, PyPI, Microsoft (playwright.dev), Google (storage.googleapis.com) |
 | Only when you run `uv run film.py city ...` yourself | The middle of the larger city nearby. Far from any town, the spot you typed | private.coffee, which runs a free OpenStreetMap server |
 
 As with every download, these services see the internet address of your computer. The maps the film needs come with the project, so after the first run it works without the internet.

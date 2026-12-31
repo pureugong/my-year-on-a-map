@@ -205,7 +205,12 @@ def look_through(tab, length):
     return seen
 
 
-def check_screen(R, film, looks, size, private):
+NAMED = """trips.filter((q) => q.gu).map((q) => ({
+  title: q.n, from: q.t0, to: q.t1, names: [...new Set(q.gu)].map((n) => q.labels?.[n] || n),
+}))"""  # the districts each trip colours in
+
+
+def check_screen(R, film, looks, size, private, named):
     """Rules 5 and 6: what is on screen."""
     overlaps, cut, empty, words = {}, {}, [], set()
     for t, boxes, land, _, _ in looks:
@@ -226,6 +231,13 @@ def check_screen(R, film, looks, size, private):
     R.rule("5-1", "words do not overlap", listed(overlaps, 1))
     R.rule("5-2", "words are not cut off at the edge", listed(cut, 3))
     R.rule("5-3", "no empty map for more than a second", [f"{x:.1f} s" for x, y in zip(empty, empty[4:]) if y - x <= 1.01])
+    unnamed = [
+        f"{name} in {q['title']}"
+        for q in named
+        for name in q["names"]
+        if not any(q["from"] <= t < q["to"] and any(b[0] == name for b in boxes) for t, boxes, *_ in looks)
+    ]
+    R.rule("5-4", "every coloured district is named", unnamed)
     hidden = [w for w in private if w not in film["shown"]]
     leaks = ["a private word is on screen (not saying which)" for w in hidden if any(w.lower() in x.lower() for x in words)]
     R.rule("6-1", "no private words on screen", leaks, f"{len(hidden)} private words")
@@ -285,7 +297,7 @@ def check(content, found_path="", wide=False, video="", out=""):
         looks = look_through(tab, length)
         distances = [(t, d) for t, _, _, d, _ in looks if t % 0.5 == 0 and 1 <= t < length - 1.1]
         check_numbers(R, tab, film, found, length, distances)
-        check_screen(R, film, looks, size, common.private_words())
+        check_screen(R, film, looks, size, common.private_words(), tab.evaluate(NAMED))
         R.rule("7-1", "no errors while drawing", errors)
     if video:
         check_video(R, video, length, size)

@@ -19,6 +19,7 @@
 | 5-1 | Words do not overlap | Shorten a name with `rename` |
 | 5-2 | Words are not cut off at the edge | Shorten a name with `rename` |
 | 5-3 | No empty map for more than a second | The camera looks at the sea. Please open an issue |
+| 5-4 | Every coloured district is named | Its name found no room. Please open an issue |
 | 6-1 | No private words on screen | `rename` or `hide` |
 | 6-2 | Dates show the month, never the day | A name contains a date |
 | 7-1 | No errors while drawing | Please open an issue with the message |

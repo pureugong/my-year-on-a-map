@@ -54,7 +54,7 @@ uv run film.py sample
 | **Two shapes** | Tall for phones, wide for PC |
 | **Two languages** | English and Korean. [Add yours](docs/300-reference/301-choices.md#another-language) |
 
-Districts are coloured in for [30 cities](docs/200-guide/202-make-your-film.md#maps-of-cities), from Seoul and Osaka to Paris and London. Other cities appear with their name and your route. The first run downloads the tools and needs about 1 GB of disk space. After that it works without the internet.
+Districts are coloured in for [30 cities](docs/200-guide/202-make-your-film.md#maps-of-cities), from Seoul and Osaka to Paris and London. Other cities appear with their name and your route. The first run [downloads the tools](docs/200-guide/202-make-your-film.md#what-the-first-run-downloads), 220 to 320 MB, which take 600 to 850 MB on the disk. After that it works without the internet.
 
 ### With another agent
 
@@ -65,8 +65,6 @@ Any AI agent that can run commands can make the film. Give it the same sentence.
 ### Known limits
 
 - Tested on a Mac with Apple silicon only. Windows, Linux, cloud agents and small computers have not been tried yet, and neither has a file from a real Android phone
-- A film that is interrupted starts again from the beginning
-- In a trip that covers a large area, districts are small, and a name is left out when there is no room for it
 - Names lose their accents: Sao Paulo
 
 ## More

@@ -15,12 +15,14 @@ uv run film.py sample           try it with a made-up rabbit's year (no personal
 uv run film.py trips            list the trips found in the file in my/
 uv run film.py preview          calculate the film and save its scenes as one picture
 uv run film.py make             make the film
+uv run film.py status           how far is it? (after make --background)
 
 Add  phone (default), pc or both  to sample, preview and make.
 Everything runs on this computer, and the program sends the Timeline file nowhere."""
 
 import argparse
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -35,6 +37,7 @@ for stream in (sys.stdout, sys.stderr):
 
 import common  # noqa: E402
 import mix  # noqa: E402
+import progress  # noqa: E402
 import render  # noqa: E402
 import same  # noqa: E402
 
@@ -63,7 +66,7 @@ def setup():
         if "Executable doesn't exist" not in str(e):
             hint = "\nOn Linux, run: uv run film.py install-linux" if sys.platform == "linux" else ""
             raise SystemExit(f"The drawing browser does not start: {e}{hint}") from None
-        print("First run: getting the drawing browser (about 100 MB, only once). Your own browser is not touched.")
+        print("First run: getting the drawing browser (110 to 150 MB, only once). Your own browser is not touched.")
         cmd = [sys.executable, "-m", "playwright", "install", "--only-shell", "chromium"]
         if subprocess.run(cmd, stdout=subprocess.DEVNULL).returncode:
             raise SystemExit("The download failed. Check the internet connection and run the same command again.") from None
@@ -106,13 +109,16 @@ def preview(a):
 
 def draw(content, found, name, a):
     """Draw, add sound, check. One film for each shape."""
-    films, done = [], []
+    films, done, silents = [], [], []
     for wide in SHAPES[a.shape]:
         out = f"out/{name}-{'pc' if wide else 'phone'}.mp4"
         parts = [("film", out)] + ([("howto", out.replace(".mp4", "-guide.mp4"))] if a.guide else [])
         for page, path in parts:
             silent = path.replace(".mp4", "-silent.mp4")
+            silents.append(silent)
+            progress.note(step=f"drawing {path}", percent=0, left=None)
             render.film(content, silent, wide, page, a.fps)
+            progress.note(step=f"adding the sound to {path}", percent=100, left=None)
             if mix.mix(silent, content, path, wide, page):
                 os.remove(silent)
             else:
@@ -126,15 +132,20 @@ def draw(content, found, name, a):
             os.remove(listing)
             out = whole
         done.append(out)
+    progress.note(step="checking the film")
     if check(SHAPES[a.shape], content, found, films):
         raise SystemExit("The film breaks a rule, see above. What each one means: docs/300-reference/302-rules.md")
+    for silent in silents:
+        render.tidy(silent)
     return done
 
 
 def finish(done, started, a):
     if a.small:
         print("Making a small copy")
+        progress.note(step="making a small copy")
         done = done + [render.small(path) for path in done]
+    progress.note(films=[os.path.abspath(path) for path in done])
     print(f"Done in {(time.time() - started) / 60:.1f} minutes. Your film:")
     for path in done:
         print(f"  {os.path.abspath(path)}  ({os.path.getsize(path) / 1e6:.0f} MB)")
@@ -154,11 +165,16 @@ def cmd_make(a):
     finish(draw(CONTENT, FOUND, "my-year", a), started, a)
     if credits := common.credits(CONTENT):
         print(f"When you post it, write: {', '.join(credits)}")
+        progress.note(credit=", ".join(credits))
 
 
 def cmd_preview(a):
     preview(a)
     print("Look at the scenes. When they are right: uv run film.py make")
+
+
+def cmd_status(_):
+    progress.status()
 
 
 def cmd_check(a):
@@ -197,7 +213,7 @@ def cmd_next(_):
 
 def main():
     if hasattr(os, "nice"):  # drawing takes minutes: let everything else on this computer go first
-        os.nice(10)
+        os.nice(max(0, 10 - os.nice(0)))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.set_defaults(run=cmd_next)
     sub = ap.add_subparsers(title="commands", metavar="")
@@ -213,6 +229,7 @@ def main():
         if drawing:
             p.add_argument("--guide", action="store_true", help="add the how-to-make-this ending")
             p.add_argument("--small", action="store_true", help="also save a copy under 25 MB, for messengers")
+            p.add_argument("--background", action="store_true", help="come back at once and make it in the background, see status")
             p.add_argument("--fps", type=int, default=render.FPS, help="frames a second (30 is twice as fast to make)")
         return p
 
@@ -220,6 +237,7 @@ def main():
     command("trips", lambda a: (setup(), find_trips(a)), "list the trips found in your file", record=True)
     command("preview", cmd_preview, "calculate the film and save its scenes as one picture", shape=True, record=True)
     command("make", cmd_make, "make your film", shape=True, record=True, drawing=True)
+    command("status", cmd_status, "how far is the film?")
     command("check", cmd_check, "check the content against the rules again", shape=True)
     p = command("still", cmd_still, "save single pictures: still phone 2 8 15", shape=True)
     p.add_argument("times", nargs="+", type=float, help="seconds")
@@ -243,7 +261,14 @@ def main():
     command("install-linux", lambda a: sys.exit(subprocess.run(linux).returncode), "Linux only: system libraries for the drawing browser")
 
     a = ap.parse_args(common.southern(sys.argv[1:]))
-    a.run(a)
+    if a.run not in (cmd_sample, cmd_preview, cmd_make):
+        a.run(a)
+    elif getattr(a, "background", False) and not os.environ.get("FILM_IN_BACKGROUND"):
+        os.environ["FILM_IN_BACKGROUND"] = "1"
+        progress.in_background(sys.argv[1:])
+    else:
+        with progress.working(shlex.join(sys.argv[1:])):
+            a.run(a)
 
 
 if __name__ == "__main__":

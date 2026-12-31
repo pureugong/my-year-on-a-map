@@ -11,6 +11,68 @@ const fitted = (s, size, width) => {
   X.font = `${size}px Pen`;
   return size * Math.min(1, width / X.measureText(s).width);
 };
+// Where the names of districts go: on the district, or beside it with a dot when another name is in the way there.
+// Decided once for the farthest view of a scene, so a name never jumps. Returns [dx, dy, beside] for each name
+const spotsFor = (list, taken = []) => {
+  const put = [...taken],
+    spots = {};
+  for (const { n, name, at, size, zoom, own } of list) {
+    X.font = `${size}px Pen`;
+    const w = X.measureText(name).width + 8,
+      k = (zoom * Math.PI) / 180,
+      free = ([dx, dy]) =>
+        put.every((p) => {
+          const x0 = (p.at[0] - at[0]) * Math.cos((at[1] * Math.PI) / 180) * k,
+            y0 = (at[1] - p.at[1]) * k,
+            // a station in the district itself: also free while the camera is still far away
+            views = p.gate && Math.hypot(x0, y0) < 150 ? [1, 0.5, 0.1] : [1];
+          return views.every((v) => clear(x0 * v + p.dx - dx, y0 * v + p.dy - dy, p));
+        }),
+      clear = (x, y, p) =>
+        Math.abs(x) > (p.w + w) / 2 + 4 || y + p.size * 0.12 < -size * 0.62 - 4 || y - p.size * 0.62 > size * 0.12 + 4,
+      below = [0, size * 0.62 + 16, 1],
+      above = [0, -size * 0.12 - 16, 1],
+      right = [w / 2 + 18, 14, 1],
+      left = [-w / 2 - 18, 14, 1],
+      farther = [
+        [0, above[1] - size * 0.8, 1],
+        [0, below[1] + size * 0.8, 1],
+      ],
+      ways = [...(own ? [[0, 66, 1]] : [[0, 14, 0], below]), above, right, left, ...farther];
+    const way = ways.find(free) || ways[0];
+    spots[n] = way;
+    if (free(way)) put.push({ at, dx: way[0], dy: way[1], w, size });
+  }
+  return spots;
+};
+const tripSpots = (q) => {
+  const names = [...new Set(q.gu)],
+    zoomOf = (i) => q.legs?.find((g) => q.at_way[i] >= g.from && q.at_way[i] <= g.to)?.R || q.GR;
+  X.font = "46px Pen";
+  const airport = { at: q.ap[1], dx: 0, dy: 56, w: X.measureText(q.ap[0]).width + 8, size: 46, gate: 1 };
+  return spotsFor(
+    names.map((n) => ({
+      n,
+      name: q.labels?.[n] || n,
+      at: districtCenter(q, n),
+      size: 44,
+      zoom: zoomOf(q.gu.indexOf(n)),
+    })),
+    [airport],
+  );
+};
+const homeSize = (n) => (n == HOME_SCENE.main ? 66 : 52);
+const homeSpots = () =>
+  spotsFor(
+    [...new Set(HOME_STOPS)].map((n) => ({
+      n,
+      name: HOME_SCENE.labels?.[n] || n,
+      at: homeDistrictCenter(n),
+      size: homeSize(n),
+      zoom: HOME_ZOOM,
+      own: !!HOME_SCENE.at,
+    })),
+  );
 window.draw = (t) => {
   if (!KM_AT_END) {
     // the first call: see how far the counter gets before the ending
@@ -27,6 +89,11 @@ window.draw = (t) => {
     CX = MAP_X + ox + (WIDE && fin ? ease((t - T_END) / 1.8) * 70 : 0),
     RP = R * SCALE;
   BOIL = Math.floor(t * 7.5);
+  // nothing may stay from the picture before: a film is drawn in pieces, in any order
+  for (const g of [a, b, X]) {
+    g.lineCap = g.lineJoin = "round";
+    g.setLineDash([]);
+  }
   for (const g of [a, b]) {
     g.globalAlpha = 1;
     g.fillStyle = "#000";
@@ -179,9 +246,11 @@ window.draw = (t) => {
         g.lineWidth = 9;
         g.lineCap = g.lineJoin = "round";
         g.stroke();
-        const e = z[z.length - 1],
-          e0 = z[Math.max(0, z.length - 9)];
-        q.now = [pt[pt.length - 1], e, e[0] - e0[0]];
+        // which way the vehicle looks: where it came from, farther back while it moves straight up or down
+        const e = z[z.length - 1];
+        let j = Math.max(0, z.length - 9);
+        while (j > 0 && Math.abs(e[0] - z[j][0]) <= 6) j--;
+        q.now = [pt[pt.length - 1], e, e[0] - z[j][0]];
       } else q.now = null;
     }
   }
@@ -216,18 +285,22 @@ window.draw = (t) => {
     if (z && t > T_END + 1.4) labels.push([FARTHEST.city[0], z[0] + 18, z[1] + 44, "left"]);
   }
   if (cur?.gu && R > 45000) {
+    const spots = (cur.spots ??= tripSpots(cur));
     const z = dot(cur.ap[1], 12);
     if (z) labels.push([cur.ap[0], z[0], z[1] + 56, "center", 46]);
     for (const n of new Set(cur.gu)) {
-      const y = P(districtCenter(cur, n));
-      labels.push([cur.labels?.[n] || n, y[0], y[1] + 14, "center", 44]);
+      const [dx, dy, beside] = spots[n],
+        y = P(districtCenter(cur, n));
+      if (beside) dot(districtCenter(cur, n), 7);
+      labels.push([cur.labels?.[n] || n, y[0] + dx, y[1] + dy, "center", 44]);
     }
   }
   if (HOME_SCENE && t > T_TITLE && t < T_TRIPS && R > (HOME_SCENE.at ? 20000 : 70000))
     for (const n of new Set(HOME_STOPS)) {
-      const y = P(homeDistrictCenter(n));
-      if (HOME_SCENE.at) y[1] += dot(homeDistrictCenter(n), 9) ? 52 : 0;
-      labels.push([HOME_SCENE.labels?.[n] || n, y[0], y[1] + 14, "center", n == HOME_SCENE.main ? 66 : 52]);
+      const [dx, dy, beside] = (HOME_SCENE.spots ??= homeSpots())[n],
+        y = P(homeDistrictCenter(n));
+      if (HOME_SCENE.at || beside) dot(homeDistrictCenter(n), HOME_SCENE.at ? 9 : 7);
+      labels.push([HOME_SCENE.labels?.[n] || n, y[0] + dx, y[1] + dy, "center", homeSize(n)]);
     }
   if (cur?.c && R > 12000)
     for (const [nm, p, up] of cur.c) {
@@ -416,7 +489,7 @@ window.draw = (t) => {
       const [p, z, dx] = q.now,
         sea = q.sea && p[0] < q.sea,
         nv = q.lvs ? q.lvs[q.lu < (q.stop[0] ?? 40) / 160 ? 0 : q.lu > (q.stop.at(-1) ?? 120) / 160 ? 2 : 1] : q.lv,
-        L = (q.flip = Math.abs(dx) > 6 ? dx < 0 : q.flip),
+        L = dx < -6,
         A = ease(progress(t, f + 0.35, f + 0.7)) * (1 - ease(progress(t, b_ - 0.25, b_ + 0.05)));
       sprite(sea ? "paperboat" : nv, z[0], z[1] - 44 + Math.sin(t * (sea ? 5 : 13)) * (sea ? 7 : 3), sea ? 200 : 170, {
         flip: L,
